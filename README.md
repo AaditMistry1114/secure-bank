@@ -94,22 +94,25 @@ npm run build
 ```
 
 ### **2. Deployment Options**
-#### **Option A: Render / Railway (Recommended for Persistence)**
+#### **Option A: Render (Recommended for Persistence using Disk)**
 1.  Connect your GitHub repository.
-2.  **Add a PostgreSQL Database:** On Render, click **New+** -> **PostgreSQL**.
-3.  **Link Database:** Go to your Web Service settings -> **Environment** -> **Connect Database** (or manually add `DATABASE_URL` from the DB's "External Connection String").
-4.  Set the **Build Command**:
+2.  Set the **Build Command**:
     ```bash
     npm install && npm run build && pip install -r requirements.txt
     ```
-5.  Set the **Start Command**:
+3.  Set the **Start Command**:
     ```bash
     gunicorn app:app
     ```
-6.  Add **Environment Variables**:
+4.  **Add a Persistent Disk:**
+    - Go to the **Disks** tab in your Render Web Service.
+    - Click **Add Disk**.
+    - **Name:** `bank-data`
+    - **Mount Path:** `/data` (Crucial: This must be exactly `/data`)
+    - **Size:** 1GB is more than enough.
+5.  Add **Environment Variables**:
     - `FLASK_SECRET_KEY`: A random secure string.
     - `ENCRYPTION_KEY`: A 32-byte base64 string (generate via `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`).
-    - `DATABASE_URL`: Automatically added by Render when linked.
 
 ---
 

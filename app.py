@@ -19,7 +19,12 @@ load_dotenv()
 app = Flask(__name__, static_folder="dist", static_url_path="/")
 CORS(app)
 app.config["SECRET_KEY"] = os.getenv("FLASK_SECRET_KEY", "secure-wallet-hub-default-key")
-DATABASE = "database.db"
+
+# For persistence on Render Disk, we use /data/database.db if /data exists
+if os.path.exists("/data"):
+    DATABASE = "/data/database.db"
+else:
+    DATABASE = "database.db"
 
 # ── Encryption Helpers ──────────────────────────────────────────────
 
