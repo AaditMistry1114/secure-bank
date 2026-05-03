@@ -11,8 +11,7 @@ import DashboardPage from "./pages/DashboardPage";
 import AddMoneyPage from "./pages/AddMoneyPage";
 import SendMoneyPage from "./pages/SendMoneyPage";
 import TransactionsPage from "./pages/TransactionsPage";
-import FraudLogsPage from "./pages/FraudLogsPage";
-import SystemMonitorPage from "./pages/SystemMonitorPage";
+import AdminPage from "./pages/AdminPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -31,8 +30,7 @@ const App = () => (
             <Route path="/add-money" element={<ProtectedRoute><AddMoneyPage /></ProtectedRoute>} />
             <Route path="/send-money" element={<ProtectedRoute><SendMoneyPage /></ProtectedRoute>} />
             <Route path="/transactions" element={<ProtectedRoute><TransactionsPage /></ProtectedRoute>} />
-            <Route path="/fraud-logs" element={<ProtectedRoute><FraudLogsPage /></ProtectedRoute>} />
-            <Route path="/monitor" element={<SystemMonitorPage />} />
+            <Route path="/admin" element={<ProtectedRoute><AdminPage /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

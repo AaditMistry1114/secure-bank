@@ -4,32 +4,40 @@ import { useAuth } from "@/context/AuthContext";
 import { addMoney } from "@/services/api";
 import { PlusCircle, AlertCircle, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
+import { AddMoneyDialog } from "@/components/AddMoneyDialog";
 
 export default function AddMoneyPage() {
   const { user, updateUser } = useAuth();
   const [amount, setAmount] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const quickAmounts = [100, 500, 1000, 5000];
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleOpenDialog = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     const num = parseFloat(amount);
-    if (!num || num <= 0) { setError("Enter a valid amount"); return; }
-    if (!user?.id) { setError("Not authenticated"); return; }
+    if (!num || num <= 0) { 
+      setError("Enter a valid amount"); 
+      return; 
+    }
+    setIsDialogOpen(true);
+  };
 
-    setLoading(true);
+  const handleConfirmAddMoney = async () => {
+    const num = parseFloat(amount);
     try {
       const res = await addMoney({ amount: num });
-      updateUser({ ...user, balance: res.data.balance });
-      toast.success(`$${num.toLocaleString()} added successfully`);
+      updateUser({ ...user!, balance: res.data.balance });
       setAmount("");
+      // Note: toast is handled via the dialog success state or we can keep it here
     } catch (err: any) {
-      setError(err.response?.data?.error || err.message || "Failed to add money");
-    } finally {
-      setLoading(false);
+      const msg = err.response?.data?.error || err.message || "Failed to add money";
+      setError(msg);
+      toast.error(msg);
+      throw err; // Re-throw so dialog knows it failed
     }
   };
 
@@ -49,7 +57,7 @@ export default function AddMoneyPage() {
           {error && (
             <div className="mb-4 flex items-center gap-2 rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive"><AlertCircle className="h-4 w-4 shrink-0" />{error}</div>
           )}
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleOpenDialog} className="space-y-5">
             <div>
               <label className="mb-2 block text-sm font-medium">Amount</label>
               <div className="relative">
@@ -62,12 +70,20 @@ export default function AddMoneyPage() {
                 <button key={qa} type="button" onClick={() => setAmount(String(qa))} className="flex-1 rounded-lg border border-border py-2 text-sm font-medium transition-all hover:bg-accent hover:border-primary/30 active:scale-[0.97]">${qa.toLocaleString()}</button>
               ))}
             </div>
-            <button type="submit" disabled={loading} className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary text-sm font-semibold text-primary-foreground transition-all hover:brightness-110 active:scale-[0.97] disabled:opacity-50">
-              {loading ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" /> : <><CheckCircle2 className="h-4 w-4" />Add Money</>}
+            <button type="submit" className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary text-sm font-semibold text-primary-foreground transition-all hover:brightness-110 active:scale-[0.97]">
+              <CheckCircle2 className="h-4 w-4" />Review Deposit
             </button>
           </form>
         </div>
       </div>
+
+      <AddMoneyDialog 
+        isOpen={isDialogOpen} 
+        onClose={() => setIsDialogOpen(false)} 
+        amount={parseFloat(amount) || 0}
+        currentBalance={user?.balance || 0}
+        onConfirm={handleConfirmAddMoney}
+      />
     </DashboardLayout>
   );
 }

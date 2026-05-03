@@ -26,3 +26,7 @@ dist-ssr
 # Database
 database.db
 database_backup*.db
+
+# Security
+.env
+secret.key

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Navigate } from "react-router-dom";
 import DashboardLayout from "@/components/DashboardLayout";
 import { useAuth } from "@/context/AuthContext";
 import { getDashboard, getTransactions } from "@/services/api";
@@ -24,25 +25,49 @@ export default function DashboardPage() {
   const { user, updateUser } = useAuth();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
+  const [localBalance, setLocalBalance] = useState<number | null>(null);
 
   useEffect(() => {
+    let mounted = true;
+
     async function load() {
-      if (!user?.id) { setLoading(false); return; }
+      // If user is admin, redirect to admin dashboard handled by component render
+      if (user?.username === "admin") return;
+
+      setLoading(true);
       try {
         const dashRes = await getDashboard();
-        updateUser(dashRes.data.user);
+        if (!mounted) return;
+
+        console.log("Dashboard refreshed data:", dashRes.data.user);
+        const userData = dashRes.data.user;
+        
+        // Only update context if data actually changed to avoid loops
+        if (JSON.stringify(userData) !== JSON.stringify(user)) {
+          updateUser(userData);
+        }
+        
+        setLocalBalance(userData.balance);
+        
         const txnRes = await getTransactions();
-        setTransactions(txnRes.data.slice(0, 5));
-      } catch {
-        // no data yet
+        if (mounted) setTransactions(txnRes.data.slice(0, 5));
+      } catch (err) {
+        console.error("Dashboard load failed", err);
       } finally {
-        setLoading(false);
+        if (mounted) setLoading(false);
       }
     }
-    load();
-  }, []);
 
-  const balance = user?.balance ?? 0;
+    load();
+    return () => { mounted = false; };
+  }, []); // Run once on mount
+
+  if (user?.username === "admin") {
+    return <Navigate to="/admin" replace />;
+  }
+
+  // Priority: Data just fetched from API -> Stored context balance -> fallback to 0
+  const balance = localBalance ?? user?.balance ?? 0;
 
   const stats = [
     { label: "Total Balance", value: `$${balance.toLocaleString("en-US", { minimumFractionDigits: 2 })}`, icon: Wallet, color: "text-primary", bg: "bg-accent" },
@@ -98,7 +123,9 @@ export default function DashboardPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{isSender ? `To ${tx.receiver}` : `From ${tx.sender}`}</p>
-                    <p className="text-xs text-muted-foreground">{new Date(tx.date).toLocaleDateString()}</p>
+                    <p className="text-[10px] text-muted-foreground uppercase tracking-tight">
+                      {tx.date ? new Date(tx.date).toLocaleDateString() : "N/A"}
+                    </p>
                   </div>
                   <p className={`text-sm font-semibold tabular-nums ${isSender ? "text-destructive" : "text-primary"}`}>{isSender ? "-" : "+"}${tx.amount.toLocaleString()}</p>
                 </div>

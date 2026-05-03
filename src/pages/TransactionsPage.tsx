@@ -67,7 +67,9 @@ export default function TransactionsPage() {
                         {(tx.encryptedData || tx.encrypted_data) && <p className="text-[10px] font-mono text-muted-foreground/50 truncate max-w-[120px]">🔒 {(tx.encryptedData || tx.encrypted_data || "").slice(0, 16)}…</p>}
                       </div>
                     </div>
-                    <p className="text-sm text-muted-foreground">{new Date(tx.date).toLocaleString()}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {tx.date ? new Date(tx.date).toLocaleString() : "N/A"}
+                    </p>
                     <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${tx.status === "completed" ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground"}`}>
                       <div className={tx.status === "completed" ? "status-dot-success" : "status-dot-pending"} />{tx.status}
                     </span>

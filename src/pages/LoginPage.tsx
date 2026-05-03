@@ -52,12 +52,12 @@ export default function LoginPage() {
             Banking built on<br />military-grade<br />cryptography
           </h2>
           <p className="text-white/50 max-w-sm leading-relaxed">
-            AES-256 encrypted transactions, RSA key exchange, SHA-256 hashing, and JWT session management protect every operation.
+            AES-256 encrypted transactions, RSA key exchange, bcrypt hashing, and JWT session management protect every operation.
           </p>
         </div>
 
         <div className="animate-fade-in-up delay-300 space-y-4">
-          {["AES-256 Encryption", "RSA Key Exchange", "SHA-256 + bcrypt", "JWT Sessions"].map(
+          {["AES-256 Encryption", "RSA Key Exchange", "bcrypt Hashing", "JWT Sessions"].map(
             (label, i) => (
               <div key={i} className="flex items-center gap-3 text-sm text-white/40">
                 <div className="status-dot-success" />

@@ -1,7 +1,7 @@
 import axios from "axios";
 
 // Point this at your Express backend
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_BASE_URL = import.meta.env.VITE_API_URL || "";
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -14,6 +14,22 @@ api.interceptors.request.use((config) => {
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
+
+// Handle unauthorized responses
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      console.warn("Session expired or invalid. Logging out...");
+      localStorage.removeItem("bank_token");
+      localStorage.removeItem("bank_user");
+      if (window.location.pathname !== "/login" && window.location.pathname !== "/register") {
+        window.location.href = "/login";
+      }
+    }
+    return Promise.reject(error);
+  }
+);
 
 // ---------- Auth ----------
 export const registerUser = (data: {
@@ -44,5 +60,9 @@ export const getTransactions = () => api.get("/api/transactions");
 
 // ---------- Fraud ----------
 export const getFraudLogs = () => api.get("/api/fraud-logs");
+
+// ---------- Admin ----------
+export const getAdminStats = () => api.get("/api/admin/stats");
+export const getAdminUsers = () => api.get("/api/admin/users");
 
 export default api;

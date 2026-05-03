@@ -6,23 +6,29 @@ import {
   SendHorizontal,
   ArrowLeftRight,
   ShieldAlert,
-  Activity,
   LogOut,
   Shield,
+  Settings,
 } from "lucide-react";
-
-const links = [
-  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/add-money", label: "Add Money", icon: PlusCircle },
-  { to: "/send-money", label: "Send Money", icon: SendHorizontal },
-  { to: "/transactions", label: "Transactions", icon: ArrowLeftRight },
-  { to: "/fraud-logs", label: "Fraud Logs", icon: ShieldAlert },
-  { to: "/monitor", label: "System Monitor", icon: Activity },
-];
 
 export default function AppSidebar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+
+  const isAdmin = user?.username === "admin";
+
+  const userLinks = [
+    { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { to: "/add-money", label: "Add Money", icon: PlusCircle },
+    { to: "/send-money", label: "Send Money", icon: SendHorizontal },
+    { to: "/transactions", label: "Transactions", icon: ArrowLeftRight },
+  ];
+
+  const adminLinks = [
+    { to: "/admin", label: "Admin Panel", icon: Settings },
+  ];
+
+  const links = isAdmin ? adminLinks : userLinks;
 
   const handleLogout = () => {
     logout();
@@ -64,22 +70,33 @@ export default function AppSidebar() {
 
       {/* User */}
       <div className="border-t border-white/10 p-4">
-        <div className="mb-3 flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/30 text-xs font-bold">
-            {user?.username?.slice(0, 2).toUpperCase() || "U"}
+        {user ? (
+          <div className="mb-3 flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/30 text-xs font-bold">
+              {user?.username?.slice(0, 2).toUpperCase() || "U"}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium">{user?.username}</p>
+              <p className="text-xs text-white/40">Active Session</p>
+            </div>
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium">{user?.username}</p>
-            <p className="text-xs text-white/40">Active Session</p>
+        ) : (
+          <div className="mb-3 flex items-center gap-3 animate-pulse">
+            <div className="h-9 w-9 rounded-full bg-white/10" />
+            <div className="flex-1 space-y-2">
+              <div className="h-3 w-20 rounded bg-white/10" />
+              <div className="h-2 w-16 rounded bg-white/5" />
+            </div>
           </div>
-        </div>
+        )}
         <button
           onClick={handleLogout}
-          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-white/50 transition-colors hover:bg-white/8 hover:text-white/80 active:scale-[0.97]"
+          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-white/50 transition-colors hover:bg-white/8 hover:text-white/80 active:scale-[0.97] mb-2"
         >
           <LogOut className="h-4 w-4" />
           Sign Out
         </button>
+        <p className="text-[10px] text-center text-white/20 mt-2 font-mono italic">Developed by Aadit</p>
       </div>
     </aside>
   );

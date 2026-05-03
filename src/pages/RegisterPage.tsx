@@ -16,23 +16,31 @@ export default function RegisterPage() {
     e.preventDefault();
     setError("");
 
-    if (!username.trim() || !password.trim() || !pin.trim()) {
-      setError("All fields are required");
+    if (!username.trim() || !password.trim()) {
+      setError("Username and password are required");
       return;
     }
+    
+    const isAdmin = username.toLowerCase() === "admin";
+    if (!isAdmin && !pin.trim()) {
+      setError("PIN is required for standard users");
+      return;
+    }
+
     if (password.length < 6) {
       setError("Password must be at least 6 characters");
       return;
     }
-    if (!/^\d{4,6}$/.test(pin)) {
+    if (!isAdmin && !/^\d{4,6}$/.test(pin)) {
       setError("PIN must be 4-6 digits");
       return;
     }
 
     setLoading(true);
     try {
-      await registerUser({ username, password, pin });
-      toast.success("Account created! Please sign in.");
+      const res = await registerUser({ username, password, pin: isAdmin ? "0000" : pin });
+      toast.success("Account created!");
+      // Automatically login or at least ensure we have data
       navigate("/login");
     } catch (err: any) {
       setError(err.response?.data?.error || err.message || "Registration failed");
@@ -62,14 +70,14 @@ export default function RegisterPage() {
             Open your<br />secure account<br />in minutes
           </h2>
           <p className="text-white/50 max-w-sm leading-relaxed">
-            Your password is hashed with SHA-256 + bcrypt. Your PIN is AES-encrypted. Nothing is stored in plain text.
+            Your password and PIN are securely hashed with bcrypt. Sensitive data is protected with symmetric encryption.
           </p>
         </div>
 
         <div className="animate-fade-in-up delay-300 space-y-3 text-sm text-white/40">
-          <p className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" /> Password hashed (bcrypt + SHA-256)</p>
-          <p className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" /> PIN encrypted (AES-256)</p>
-          <p className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" /> Fraud detection enabled</p>
+          <p className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" /> Password hashed (bcrypt)</p>
+          <p className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" /> PIN hashed (bcrypt)</p>
+          <p className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-primary" /> Database Encryption (AES)</p>
         </div>
       </div>
 
@@ -99,7 +107,14 @@ export default function RegisterPage() {
               <label className="mb-2 block text-sm font-medium">Username</label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} className="bank-input w-full pl-10" placeholder="Choose a username" />
+                <input
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className="bank-input w-full pl-10"
+                  placeholder="Choose a username"
+                  required
+                />
               </div>
             </div>
 
@@ -121,14 +136,25 @@ export default function RegisterPage() {
               )}
             </div>
 
-            <div>
-              <label className="mb-2 block text-sm font-medium">Transaction PIN</label>
-              <div className="relative">
-                <KeyRound className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <input type="password" inputMode="numeric" maxLength={6} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} className="bank-input w-full pl-10 font-mono tracking-[0.3em]" placeholder="••••" />
+            {username.toLowerCase() !== "admin" && (
+              <div>
+                <label className="mb-2 block text-sm font-medium">Transaction PIN</label>
+                <div className="relative">
+                  <KeyRound className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <input
+                    type="password"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={pin}
+                    onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
+                    className="bank-input w-full pl-10 font-mono tracking-[0.3em]"
+                    placeholder="••••"
+                    required
+                  />
+                </div>
+                <p className="mt-1.5 text-[10px] text-muted-foreground">Required for sending money</p>
               </div>
-              <p className="mt-1.5 text-xs text-muted-foreground">4-6 digit PIN for transaction verification</p>
-            </div>
+            )}
 
             <button type="submit" disabled={loading} className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary text-sm font-semibold text-primary-foreground transition-all duration-200 hover:brightness-110 active:scale-[0.97] disabled:opacity-50">
               {loading ? (

@@ -1,120 +1,121 @@
 # SecureBank — Full-Stack Cryptographic Banking System
 
-SecureBank is a comprehensive full-stack banking simulation designed with a heavy focus on **Cryptography** and **Data Integrity**. It features a Flask backend, an SQLite database, and a dynamic frontend that simulates a real-world secure financial environment.
+Developed by **Aadit**
+
+SecureBank is a professional full-stack banking application built with **React (Vite)** and **Flask**, designed with a heavy focus on **Cryptography**, **Data Encryption**, and **Integrity Verification**.
 
 ---
 
-## 🚀 Features
+## 🚀 Key Features
 
-### **1. Cryptographic Security**
-- **Password & PIN Hashing**: All user credentials and transaction PINs are hashed using **SHA-256** before being stored in the database.
-- **Digital Signatures (HMAC-SHA256)**: Every transaction generates a unique digital signature on the frontend to ensure the integrity of data in transit.
-- **Session Management**: Secure authentication handled via **JWT (JSON Web Tokens)** with a 24-hour expiration.
+### **1. Advanced Cryptographic Security**
+- **Symmetric Encryption (AES-256)**: Sensitive data like balances, transaction amounts, and recipient names are encrypted using `cryptography.fernet` before being stored in the database.
+- **Robust Hashing (bcrypt)**: User passwords and PINs are protected using `bcrypt`, making them resistant to brute-force attacks.
+- **JWT Authentication**: Secure, stateless session management using JSON Web Tokens with environment-based secret keys.
 
-### **2. Immutable Audit Trail (Blockchain-Lite)**
-- **Hash Chaining**: Every transaction is cryptographically linked to the one before it using `previous_hash` and `current_hash` pointers.
-- **Integrity Verification**: A dedicated feature on the History page allows users to scan the entire transaction ledger to verify that no data has been tampered with externally.
+### **2. Immutable Transaction Ledger**
+- **Blockchain-Lite Integrity**: Every transaction is cryptographically linked to the previous one using SHA-256 hash chaining (`previous_hash` -> `current_hash`).
+- **Ledger Verification**: A built-in tool verifies the entire transaction chain to detect any unauthorized tampering with the database.
 
 ### **3. Banking Operations**
-- **Secure Transfers**: Send money to other users using their username and your secret PIN.
-- **Balance Management**: Instantly add funds to your account.
-- **Transaction History**: View a detailed, cryptographically verified record of all your financial activities.
-
-### **4. Security Monitoring & Admin Control**
-- **Fraud Detection**: Automatically blocks and logs any transaction exceeding **$10,000**.
-- **Admin Dashboard**: A specialized view for the `admin` user to monitor system-wide malicious activity logs.
-- **Login Protection**: Tracks failed login attempts and blocks access for 15 minutes after 3 failures.
-
-### **5. Account Management**
-- **Profile Settings**: Securely update your transaction PIN.
-- **Permanent Account Deletion**: Wipes all user data and cryptographic keys from the secure vault.
-
----
-
-## 📂 File Structure
-
-```text
-secure-wallet-hub-main/
-├── app.py              # Main Flask Backend (API Routes & Logic)
-├── setup_db.py         # Database Initialization Script
-├── database.db         # SQLite Database (Generated after setup)
-├── requirements.txt    # Python Dependencies
-├── static/             # Frontend Assets
-│   ├── css/
-│   │   └── style.css   # Custom Styles & Terminal Animations
-│   └── js/
-│       └── script.js   # API Integration & Cryptography Logic
-└── templates/          # HTML Pages
-    ├── index.html      # Login Page
-    ├── register.html   # User Registration
-    ├── dashboard.html  # Main Banking View
-    ├── send.html       # Transfer Funds
-    ├── transactions.html # Verification & History
-    ├── profile.html    # Security Settings
-    └── admin.html      # Fraud Monitoring (Admin Only)
-```
+- **Real-time Dashboard**: Instant access to encrypted balance and recent activity.
+- **Secure Transfers**: PIN-verified transfers with automatic encryption of all transaction details.
+- **Transaction Success Popup**: A themed, detailed confirmation card that appears after sending money, showing sender/recipient info and real-time remaining balance.
+- **Fraud Detection**: Transactions exceeding **$10,000** are automatically blocked and recorded in an encrypted fraud log.
+- **Encrypted Audit Logs**: Every critical action (Login, Register, PIN Update) is logged with encrypted metadata for security auditing.
 
 ---
 
 ## 🛠️ Installation & Setup
 
 ### **1. Prerequisites**
-Ensure you have **Python 3.12+** installed.
+- **Python 3.12+**
+- **Node.js 18+**
 
-### **2. Install Dependencies**
-Run the following command to install the required libraries:
-```powershell
-pip install flask flask-cors pyjwt
-```
+### **2. Setup Backend (Flask)**
+1.  Open a terminal in the root directory.
+2.  Install Python dependencies:
+    ```bash
+    pip install -r requirements.txt
+    ```
+3.  Create a `.env` file based on the environment needs (see `.env.example`).
+4.  Run the API server:
+    ```bash
+    python app.py
+    ```
+    *The API will run at **http://localhost:5000**.*
 
-### **3. Initialize the Database**
-Create the database tables and schema:
-```powershell
-python setup_db.py
-```
-*Note: You only need to run this once. Your data will persist across restarts.*
-
-### **4. Start the Application**
-Launch the Flask server:
-```powershell
-python app.py
-```
-The app will be available at: **[http://127.0.0.1:5000/](http://127.0.0.1:5000/)**
-
----
-
-## 🔄 Workflow & Testing Guide
-
-### **Step 1: Create Your Accounts**
-1. Navigate to the **Register** page.
-2. Register a standard user (e.g., `aadit`).
-3. Register the administrator account by using the username `admin` (notice the PIN field automatically hides for admin).
-
-### **Step 2: Perform Banking Tasks**
-1. Login as your standard user.
-2. Add funds to your wallet using the **Add Money** page.
-3. Send money to another registered user. Observe the **Secure Processing Overlay** and the **Digital Receipt** with the SHA-256 signature.
-
-### **Step 3: Test Fraud Detection**
-1. Go to **Send Money**.
-2. Attempt to send **$15,000**.
-3. The system will block the transaction and show a "Fraud Detected" message.
-
-### **Step 4: Verify Admin Oversight**
-1. Logout and login as `admin`.
-2. Click **Admin Logs** in the sidebar.
-3. Verify that the $15,000 attempt is logged with the user's name and a timestamp.
-
-### **Step 5: Verify Ledger Integrity**
-1. Login as a standard user.
-2. Go to the **History** page.
-3. Click **"Verify Ledger Integrity"**.
-4. The system will perform a cryptographic scan of your transaction chain and confirm its validity.
+### **3. Setup Frontend (React)**
+1.  Open a **second terminal** in the root directory.
+2.  Install Node.js dependencies:
+    ```bash
+    npm install
+    ```
+3.  Start the development server:
+    ```bash
+    npm run dev
+    ```
+    *The UI will be available at **http://localhost:5173**.*
 
 ---
 
-## 🔒 Cryptographic Concepts Used
-- **Integrity**: SHA-256 Hashing & Blockchain-style chaining.
-- **Authentication**: HMAC-based Digital Signatures & JWT.
-- **Confidentiality**: Credential Hashing.
-- **Non-Repudiation**: Digitally signed receipts for every transaction.
+## 📂 Project Structure
+
+```text
+secure-wallet-hub-main/
+├── app.py              # Flask REST API (Encryption, Logic, Auth)
+├── src/                # React Frontend (Vite, TypeScript, Tailwind)
+│   ├── components/     # UI Components (Shadcn UI, Success Dialog)
+│   ├── pages/          # Dashboard, Login, Transactions, etc.
+│   └── services/       # API Integration & Auth Services
+├── .env                # Secure Keys (Never commit this!)
+├── database.db         # Encrypted SQLite Database
+└── requirements.txt    # Python Dependencies
+```
+
+---
+
+## 🔄 Development Workflow
+1.  **Register**: Create a new account. Your initial $5,000 balance will be instantly encrypted.
+2.  **Add Money**: Deposit funds; notice the audit log recording the encrypted transaction.
+3.  **Send Money**: Transfer to another user. Requires your PIN and checks the fraud detection system. Upon success, a detailed **Transaction Card** pops up with your updated balance.
+4.  **Verify**: Use the History page to run a cryptographic scan of the ledger to ensure no data has been tampered with.
+
+---
+
+## 🌐 Deployment (Unified Approach)
+
+The easiest way to deploy this project is as a unified application where the Flask backend serves the React frontend.
+
+### **1. Build the Frontend**
+Run this in your local environment to generate the `dist` folder:
+```bash
+npm run build
+```
+
+### **2. Deployment Options**
+#### **Option A: Render / Railway (Recommended for Persistence)**
+1.  Connect your GitHub repository.
+2.  **Add a PostgreSQL Database:** On Render, click **New+** -> **PostgreSQL**.
+3.  **Link Database:** Go to your Web Service settings -> **Environment** -> **Connect Database** (or manually add `DATABASE_URL` from the DB's "External Connection String").
+4.  Set the **Build Command**:
+    ```bash
+    npm install && npm run build && pip install -r requirements.txt
+    ```
+5.  Set the **Start Command**:
+    ```bash
+    gunicorn app:app
+    ```
+6.  Add **Environment Variables**:
+    - `FLASK_SECRET_KEY`: A random secure string.
+    - `ENCRYPTION_KEY`: A 32-byte base64 string (generate via `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`).
+    - `DATABASE_URL`: Automatically added by Render when linked.
+
+---
+
+#### **Option B: Manual VPS (Nginx + Gunicorn)**
+1.  Clone the repo on your server.
+2.  Build the frontend: `npm install && npm run build`.
+3.  Install backend: `pip install -r requirements.txt`.
+4.  Run with Gunicorn: `gunicorn --bind 0.0.0.0:5000 app:app`.
+5.  Configure Nginx to proxy requests to port 5000.

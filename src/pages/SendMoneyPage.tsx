@@ -1,9 +1,25 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import DashboardLayout from "@/components/DashboardLayout";
 import { useAuth } from "@/context/AuthContext";
 import { sendMoney } from "@/services/api";
-import { SendHorizontal, AlertCircle, User, KeyRound, ShieldCheck } from "lucide-react";
+import { 
+  SendHorizontal, 
+  AlertCircle, 
+  User, 
+  KeyRound, 
+  ShieldCheck
+} from "lucide-react";
 import { toast } from "sonner";
+import { TransactionSuccessDialog } from "@/components/TransactionSuccessDialog";
+
+interface ReceiptData {
+  id: string;
+  amount: number;
+  receiver: string;
+  timestamp: string;
+  hash: string;
+}
 
 export default function SendMoneyPage() {
   const { user, updateUser } = useAuth();
@@ -12,6 +28,8 @@ export default function SendMoneyPage() {
   const [pin, setPin] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [receipt, setReceipt] = useState<ReceiptData | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,13 +38,15 @@ export default function SendMoneyPage() {
     if (!receiver.trim()) return setError("Enter receiver username");
     if (!num || num <= 0) return setError("Enter a valid amount");
     if (!pin.trim()) return setError("Enter your PIN");
-    if (!user?.id) return setError("Not authenticated");
 
     setLoading(true);
     try {
       const res = await sendMoney({ receiver, amount: num, pin });
-      updateUser({ ...user, balance: res.data.balance });
-      toast.success(`$${num.toLocaleString()} sent to ${receiver}`);
+      const updatedUser = { ...user!, balance: res.data.balance };
+      updateUser(updatedUser);
+      setReceipt(res.data.transaction);
+      setIsDialogOpen(true);
+      toast.success(`$${num.toLocaleString()} sent successfully`);
       setReceiver(""); setAmount(""); setPin("");
     } catch (err: any) {
       setError(err.response?.data?.error || err.message || "Transaction failed");
@@ -71,6 +91,13 @@ export default function SendMoneyPage() {
           </form>
         </div>
       </div>
+
+      <TransactionSuccessDialog 
+        isOpen={isDialogOpen} 
+        onClose={() => setIsDialogOpen(false)} 
+        receipt={receipt} 
+        user={user} 
+      />
     </DashboardLayout>
   );
 }
